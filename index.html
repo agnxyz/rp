@@ -1,0 +1,2869 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Keuangan" />
+  <link rel="manifest" id="ka-manifest-link" href="manifest.json" />
+  <title>Keuangan Bulanan</title>
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #ffffff;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding: 0 0 40px 0;
+      min-height: 100dvh;
+      box-sizing: border-box;
+    }
+
+    #ka-app,
+    #ka-app *,
+    #ka-app *::before,
+    #ka-app *::after {
+      box-sizing: border-box;
+    }
+
+    #ka-app {
+      background: #ffffff;
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto 32px auto;
+      padding: 16px 14px 28px 14px;
+      border-radius: 10px;
+      overflow-x: hidden;
+    }
+    .ka-sync-status {
+      font-size: 11.5px;
+      color: #64748b;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 10px;
+      min-height: 16px;
+    }
+    .ka-sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #16a34a;
+      display: inline-block;
+    }
+    .ka-sync-dot.syncing {
+      background: #2563eb;
+      animation: kaPulse 1s infinite;
+    }
+    @keyframes kaPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .ka-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .ka-heading {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+      color: #0f172a;
+    }
+    .ka-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .ka-refresh,
+    .ka-install,
+    .ka-settings-btn {
+      background: #f4f6fa;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .ka-refresh:active,
+    .ka-settings-btn:active {
+      border-color: #64748b;
+    }
+
+    .ka-config-warning {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #f87171;
+      border-left: 4px solid #dc2626;
+      color: #7f1d1d;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .ka-config-warning.show {
+      display: block;
+    }
+    .ka-config-warning-title {
+      font-weight: 700;
+      color: #991b1b;
+      margin-bottom: 4px;
+      font-size: 13.5px;
+    }
+    .ka-config-warning-detail {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #991b1b;
+    }
+
+    /* Banner Pengingat Reset Tanggal 1 */
+    .ka-reset-notice {
+      display: none;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .ka-reset-notice.show {
+      display: block;
+    }
+    .ka-reset-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      font-size: 13.5px;
+      color: #1d4ed8;
+    }
+    .ka-reset-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .ka-reset-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #2563eb;
+      color: #ffffff !important;
+      text-decoration: none;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .ka-reset-dismiss {
+      background: #ffffff;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ka-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .ka-stat-box {
+      background: #f4f6fa;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      min-width: 0;
+      transition: all 0.2s ease;
+    }
+    .ka-stat-box.full {
+      grid-column: span 2;
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+    .ka-stat-box.warn {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+    .ka-stat-box.warn .ka-stat-label,
+    .ka-stat-box.warn .ka-stat-value {
+      color: #b45309;
+    }
+    .ka-stat-box.danger {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .ka-stat-box.danger .ka-stat-label,
+    .ka-stat-box.danger .ka-stat-value {
+      color: #dc2626;
+    }
+
+    .ka-stat-label {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    .ka-stat-value {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+      word-break: break-word;
+    }
+    .ka-stat-box.full .ka-stat-value {
+      color: #2563eb;
+      font-size: 18px;
+    }
+
+    .ka-alert {
+      display: none;
+      padding: 11px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 16px;
+      border: 1px solid transparent;
+    }
+    .ka-alert.warn {
+      display: block;
+      background: #fffbeb;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .ka-alert.danger {
+      display: block;
+      background: #fef2f2;
+      border-color: #ef4444;
+      color: #991b1b;
+      font-weight: 600;
+    }
+
+    /* Panel Pengaturan */
+    .ka-settings-panel {
+      display: none;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .ka-settings-panel.open {
+      display: block;
+    }
+    .ka-settings-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .ka-settings-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0;
+    }
+    .ka-settings-close {
+      background: #ffffff;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ka-settings-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .ka-settings-submit {
+      width: 100%;
+      padding: 10px 12px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ka-settings-submit:disabled {
+      background: #94a3b8;
+    }
+    .ka-settings-msg {
+      font-size: 12.5px;
+      text-align: center;
+      margin-top: 8px;
+      min-height: 18px;
+      font-weight: 500;
+    }
+
+    .ka-panel {
+      background: #f4f6fa;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 16px;
+      width: 100%;
+    }
+    .ka-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+      width: 100%;
+    }
+    #ka-app .ka-field {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 10px 12px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #0f172a;
+      margin: 0;
+      height: 44px;
+      line-height: 1.2;
+      box-shadow: none;
+    }
+    #ka-app select.ka-field {
+      -webkit-appearance: none;
+      appearance: none;
+      padding-left: 14px;
+      padding-right: 38px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-size: 16px 16px;
+    }
+    #ka-app input[type="date"].ka-field {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    #ka-app .ka-field:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+
+    /* Input Nominal dengan Prefix Rp & Tombol Reset di Kanan */
+    .ka-nominal-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+    .ka-nominal-prefix {
+      position: absolute;
+      left: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #64748b;
+      pointer-events: none;
+      user-select: none;
+    }
+    #ka-app .ka-nominal-wrap .ka-field {
+      padding-left: 38px;
+      padding-right: 74px;
+      font-weight: 600;
+    }
+    .ka-modal-nominal-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+    .ka-modal-nominal-wrap .ka-nominal-prefix {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+      font-size: 14px;
+      font-weight: 600;
+      color: #64748b;
+      pointer-events: none;
+    }
+    #ka-pay-modal .ka-field {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      height: 44px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #0f172a;
+      background: #ffffff;
+      font-family: inherit;
+    }
+    .ka-modal-nominal-wrap input.ka-field,
+    #ka-pay-modal .ka-modal-nominal-wrap .ka-field {
+      padding-left: 42px;
+      padding-right: 12px;
+      font-weight: 600;
+    }
+    #ka-pay-modal .ka-grid {
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .ka-reset-nominal {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #f8fafc;
+      color: #64748b;
+      border: 1px dashed #cbd5e1;
+      border-radius: 5px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .ka-reset-nominal:hover {
+      border-color: #2563eb;
+      color: #2563eb;
+    }
+    .ka-reset-nominal:active {
+      background: #2563eb;
+      border-style: solid;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    /* Akses Cepat Nominal */
+    .ka-quick-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: -2px;
+    }
+    .ka-chip {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      line-height: 1.2;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .ka-chip:hover {
+      border-color: #2563eb;
+      color: #2563eb;
+    }
+    .ka-chip:active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    /* Prediksi Teks Catatan (Muncul hanya jika prefix abjad cocok) */
+    .ka-note-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .ka-predict-pop {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+      z-index: 40;
+      overflow: hidden;
+    }
+    .ka-predict-pop.open {
+      display: block;
+    }
+    .ka-predict-list {
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .ka-predict-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 10px 12px;
+      background: #ffffff;
+      border: none;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: left;
+      font-size: 13.5px;
+      color: #0f172a;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .ka-predict-item:last-child {
+      border-bottom: none;
+    }
+    .ka-predict-item:hover,
+    .ka-predict-item.active {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .ka-predict-match {
+      font-weight: 700;
+      color: #2563eb;
+    }
+    .ka-predict-meta {
+      font-size: 11px;
+      color: #94a3b8;
+      flex-shrink: 0;
+    }
+
+    .ka-pin-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-width: 0;
+    }
+    #ka-app .ka-pin-wrap .ka-field {
+      padding-right: 104px;
+    }
+    .ka-toggle-pin {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      margin: 0;
+    }
+    .ka-toggle-pin:active {
+      background: #e2e8f0;
+    }
+    .ka-remember {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #475569;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+    .ka-remember input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      flex-shrink: 0;
+    }
+    .ka-submit {
+      display: block;
+      width: 100%;
+      min-height: 54px;
+      padding: 16px 20px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      margin: 18px 0 0;
+    }
+    .ka-submit:disabled {
+      background: #94a3b8;
+    }
+    .ka-cancel {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      background: #ffffff;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+    .ka-msg {
+      font-size: 13px;
+      color: #2563eb;
+      text-align: center;
+      margin-top: 8px;
+      min-height: 20px;
+      font-weight: 500;
+    }
+    .ka-nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .ka-pill {
+      flex: 1;
+      padding: 10px 12px;
+      text-align: center;
+      background: #f4f6fa;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      user-select: none;
+    }
+    .ka-pill.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .ka-records {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 12px;
+    }
+    .ka-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+    .ka-card-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .ka-card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f172a;
+      word-break: break-word;
+    }
+    .ka-card-amount {
+      color: #2563eb;
+      font-weight: 700;
+    }
+    .ka-card-sub {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .ka-card-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .ka-btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 5px;
+      border: 1px solid #cbd5e1;
+      background: #f4f6fa;
+      color: #334155;
+      cursor: pointer;
+    }
+    .ka-btn-sm:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .ka-btn-sm.danger {
+      color: #dc2626;
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .ka-empty {
+      text-align: center;
+      color: #64748b;
+      font-size: 13px;
+      padding: 20px 12px;
+      background: #f4f6fa;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+
+    /* Dialog Konfirmasi Hapus & Popup Kunci PIN Awal (Anti-Overflow & Keyboard Safe) */
+    .ka-modal-backdrop,
+    .ka-modal-backdrop *,
+    .ka-lock-backdrop,
+    .ka-lock-backdrop * {
+      box-sizing: border-box;
+    }
+    .ka-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      z-index: 9999;
+    }
+    .ka-modal-backdrop.open {
+      display: flex;
+    }
+    .ka-lock-backdrop {
+      position: fixed;
+      inset: 0;
+      background: #f4f6fa;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      z-index: 10000;
+    }
+    .ka-lock-backdrop.open {
+      display: flex;
+    }
+    .ka-modal {
+      background: #ffffff;
+      width: 100%;
+      max-width: 380px;
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      margin: auto;
+      border-radius: 12px;
+      padding: 20px 18px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+    }
+    .ka-lock-badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: #2563eb;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .ka-modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+    .ka-modal-desc {
+      font-size: 13px;
+      color: #475569;
+      margin: 0 0 14px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    .ka-modal-pin {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+    .ka-modal-pin .ka-field {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 10px 88px 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      height: 46px;
+      color: #0f172a;
+      background: #ffffff;
+      font-family: inherit;
+    }
+    .ka-modal-pin .ka-field:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+    .ka-modal-toggle-pin {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+    }
+    .ka-lock-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: #475569;
+    }
+    .ka-lock-check {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      margin: 0;
+    }
+    .ka-lock-check input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      flex-shrink: 0;
+    }
+    .ka-lock-error {
+      font-size: 12.5px;
+      color: #dc2626;
+      margin: 0 0 12px;
+      min-height: 18px;
+      font-weight: 500;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .ka-modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+    #ka-pin-modal {
+      align-items: flex-start;
+      padding-top: max(36px, calc(env(safe-area-inset-top) + 24px));
+    }
+    #ka-pin-modal .ka-modal {
+      margin-top: 0;
+    }
+    #ka-pin-modal .ka-settings-grid {
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    #ka-pin-modal .ka-field {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14.5px;
+      height: 46px;
+      color: #0f172a;
+      background: #ffffff;
+      font-family: inherit;
+    }
+    #ka-pin-modal .ka-field:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+    #ka-pin-modal .ka-modal-pin {
+      margin-bottom: 0;
+    }
+    #ka-pin-modal .ka-modal-actions,
+    #ka-pin-modal .ka-pin-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    #ka-pin-modal .ka-pin-cancel-full {
+      grid-column: 1 / -1;
+    }
+    #ka-pin-modal #ka-btn-close-settings,
+    #ka-reset-modal #ka-reset-cancel {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #dc2626;
+    }
+    #ka-reset-modal .ka-reset-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    #ka-reset-modal .ka-reset-actions-grid .ka-modal-btn {
+      width: 100%;
+      padding: 11px 12px;
+      text-align: center;
+    }
+    #ka-reset-modal .ka-reset-cancel-full {
+      grid-column: 1 / -1;
+    }
+    #ka-pin-modal .ka-modal-btn {
+      width: 100%;
+      padding: 11px 12px;
+      text-align: center;
+    }
+    .ka-modal-btn {
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+    }
+    .ka-modal-btn.primary {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+    .ka-modal-btn.confirm-del {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
+
+
+    .ka-settings-menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      margin-bottom: 10px;
+    }
+    .ka-settings-menu-item:last-child {
+      margin-bottom: 0;
+    }
+    .ka-settings-menu-item.danger {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #dc2626;
+    }
+    .ka-settings-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: #64748b;
+      display: block;
+      margin-top: 2px;
+    }
+    .ka-settings-menu-item.danger .ka-settings-sub {
+      color: #b91c1c;
+    }
+    .ka-settings-back-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
+
+
+    #ka-reset-modal {
+      align-items: flex-start;
+      padding-top: max(36px, calc(env(safe-area-inset-top) + 24px));
+    }
+    #ka-reset-modal .ka-modal {
+      margin-top: 0;
+    }
+    #ka-settings-modal {
+      align-items: flex-start;
+      padding-top: max(36px, calc(env(safe-area-inset-top) + 24px));
+    }
+    #ka-settings-modal .ka-modal {
+      margin-top: 0;
+    }
+    .ka-settings-back-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .ka-toast {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #16a34a;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);
+      z-index: 20000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .ka-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 420px) {
+      .ka-topbar {
+        flex-wrap: wrap;
+      }
+      .ka-topbar-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+      .ka-modal {
+        padding: 18px 15px;
+        border-radius: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Popup PIN Saat Pertama Kali Masuk -->
+  <div class="ka-lock-backdrop" id="ka-lock-modal" role="dialog" aria-modal="true" aria-labelledby="ka-lock-title">
+    <div class="ka-modal">
+      <div class="ka-lock-badge">Verifikasi Awal</div>
+      <h3 class="ka-modal-title" id="ka-lock-title">Kunci PIN Keuangan</h3>
+      <p class="ka-modal-desc">Masukkan PIN rahasia untuk membuka saldo. Popup ini hanya muncul saat pertama kali masuk di perangkat ini.</p>
+      <form id="ka-lock-form">
+        <div class="ka-modal-pin">
+          <input type="password" inputmode="numeric" class="ka-field" id="ka-lock-pin-input" placeholder="Masukkan PIN Rahasia" autocomplete="off" required />
+          <button type="button" class="ka-modal-toggle-pin" id="ka-lock-toggle-pin">Lihat</button>
+        </div>
+        <div class="ka-lock-meta">
+          <label class="ka-lock-check">
+            <input type="checkbox" id="ka-lock-save-pin" checked />
+            <span>Simpan PIN di HP ini</span>
+          </label>
+        </div>
+        <div class="ka-lock-error" id="ka-lock-error"></div>
+        <div class="ka-modal-actions">
+          <button type="submit" class="ka-modal-btn primary" id="ka-lock-submit">Buka Keuangan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- Popup Menu Pengaturan -->
+  <div class="ka-modal-backdrop" id="ka-settings-modal" role="dialog" aria-modal="true" aria-labelledby="ka-settings-title">
+    <div class="ka-modal">
+      <div class="ka-lock-badge">Pengaturan</div>
+      <h3 class="ka-modal-title" id="ka-settings-title">Pengaturan Keuangan</h3>
+      <p class="ka-modal-desc">Pilih tindakan keamanan atau reset data bulanan.</p>
+      <button type="button" class="ka-settings-menu-item" id="ka-menu-change-pin">
+        <span>
+          Ubah PIN
+          <span class="ka-settings-sub">Perbarui PIN lama ke PIN baru (min. 4 karakter)</span>
+        </span>
+        <span>&rsaquo;</span>
+      </button>
+      <button type="button" class="ka-settings-menu-item danger" id="ka-menu-reset-all">
+        <span>
+          Reset Semua Data
+          <span class="ka-settings-sub">Hapus semua catatan di Spreadsheet &amp; prediksi catatan</span>
+        </span>
+        <span>&rsaquo;</span>
+      </button>
+      <div class="ka-settings-back-row">
+        <button type="button" class="ka-modal-btn" id="ka-btn-close-menu">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popup Konfirmasi Reset Semua Data -->
+  <div class="ka-modal-backdrop" id="ka-reset-modal" role="dialog" aria-modal="true" aria-labelledby="ka-reset-modal-title">
+    <div class="ka-modal">
+      <div class="ka-lock-badge" style="background:#fef2f2;color:#dc2626;border-color:#fecaca;">Peringatan Reset</div>
+      <h3 class="ka-modal-title" id="ka-reset-modal-title">Reset Semua Data</h3>
+      <p class="ka-modal-desc">Semua catatan pemasukan &amp; pengeluaran di Google Spreadsheet serta riwayat prediksi catatan di HP ini akan dihapus. Masukkan PIN rahasia untuk konfirmasi.</p>
+      <form id="ka-reset-all-form">
+        <div class="ka-modal-pin">
+          <input type="password" inputmode="numeric" class="ka-field" id="ka-reset-pin" placeholder="Masukkan PIN Rahasia" autocomplete="off" required />
+          <button type="button" class="ka-modal-toggle-pin" id="ka-reset-pin-toggle">Lihat</button>
+        </div>
+        <div class="ka-lock-error" id="ka-reset-msg"></div>
+        <div class="ka-modal-actions ka-reset-actions-grid">
+          <button type="button" class="ka-modal-btn" id="ka-reset-back">Kembali</button>
+          <button type="submit" class="ka-modal-btn confirm-del" id="ka-reset-confirm">Ya, Reset Semua</button>
+          <button type="button" class="ka-modal-btn ka-reset-cancel-full" id="ka-reset-cancel">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Popup Ubah PIN Baru -->
+  <div class="ka-modal-backdrop" id="ka-pin-modal" role="dialog" aria-modal="true" aria-labelledby="ka-pin-modal-title">
+    <div class="ka-modal">
+      <div class="ka-lock-badge">Keamanan</div>
+      <h3 class="ka-modal-title" id="ka-pin-modal-title">Ubah PIN Baru</h3>
+      <p class="ka-modal-desc">Masukkan PIN lama dan PIN baru (minimal 4 karakter) untuk memperbarui keamanan akun.</p>
+      <form id="ka-change-pin-form">
+        <div class="ka-settings-grid">
+          <div class="ka-modal-pin">
+            <input type="password" inputmode="numeric" class="ka-field" id="ka-pin-lama" placeholder="PIN Lama" autocomplete="off" required />
+            <button type="button" class="ka-modal-toggle-pin" id="ka-pin-lama-toggle">Lihat</button>
+          </div>
+          <div class="ka-modal-pin">
+            <input type="password" inputmode="numeric" class="ka-field" id="ka-pin-baru" placeholder="PIN Baru (min. 4 karakter)" autocomplete="off" required />
+            <button type="button" class="ka-modal-toggle-pin" id="ka-pin-baru-toggle">Lihat</button>
+          </div>
+          <div class="ka-modal-pin">
+            <input type="password" inputmode="numeric" class="ka-field" id="ka-pin-konfirmasi" placeholder="Konfirmasi PIN Baru" autocomplete="off" required />
+            <button type="button" class="ka-modal-toggle-pin" id="ka-pin-konfirmasi-toggle">Lihat</button>
+          </div>
+        </div>
+        <div class="ka-lock-error" id="ka-settings-msg"></div>
+        <div class="ka-modal-actions ka-pin-actions-grid">
+          <button type="button" class="ka-modal-btn" id="ka-pin-back">Kembali</button>
+          <button type="submit" class="ka-modal-btn primary" id="ka-btn-save-pin">Simpan PIN Baru</button>
+          <button type="button" class="ka-modal-btn ka-pin-cancel-full" id="ka-btn-close-settings">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="ka-app">
+    <div class="ka-topbar">
+      <h1 class="ka-heading">Keuangan Bulanan</h1>
+      <div class="ka-topbar-actions">
+        <button type="button" class="ka-settings-btn" id="ka-btn-settings">Pengaturan</button>
+        <button type="button" class="ka-refresh" id="ka-btn-sync">Muat Ulang</button>
+      </div>
+    </div>
+    <div class="ka-sync-status" id="ka-sync-status" aria-live="polite">
+      <span class="ka-sync-dot" id="ka-sync-dot"></span>
+      <span id="ka-sync-text">Siap</span>
+    </div>
+
+
+
+    <!-- Notifikasi Spreadsheet Terhapus & Dibuat Ulang -->
+    <div class="ka-reset-notice" id="ka-deleted-notice" role="status" aria-live="polite">
+      <div class="ka-reset-title">Spreadsheet Sebelumnya Terhapus</div>
+      <div id="ka-deleted-text">File spreadsheet di Google Drive terhapus. Sistem sedang/telah membuat spreadsheet baru otomatis.</div>
+      <div class="ka-reset-actions">
+        <button type="button" class="ka-reset-link" id="ka-deleted-restore" style="border:none;cursor:pointer;">Restore dari Cache Lokal</button>
+<a href="#" target="_blank" rel="noopener noreferrer" class="ka-reset-link" id="ka-deleted-link" style="background:#0f172a;">Buka Spreadsheet</a>
+        <button type="button" class="ka-reset-dismiss" id="ka-deleted-dismiss">Mengerti</button>
+      </div>
+    </div>
+
+    <!-- Peringatan Konfigurasi Link Google Apps Script -->
+    <div class="ka-config-warning" id="ka-config-warning" role="alert">
+      <div class="ka-config-warning-title">&#9888;&#65039; Link Google Apps Script Belum Dikonfigurasi atau Tidak Valid</div>
+      <div id="ka-config-warning-text">Periksa konstanta <code>SCRIPT_URL</code> di dalam file HTML ini.</div>
+      <div class="ka-config-warning-detail" id="ka-config-warning-detail"></div>
+    </div>
+
+    <!-- Notifikasi Khusus Tanggal 1 -->
+    <div class="ka-reset-notice" id="ka-reset-notice" role="region" aria-label="Pengingat Awal Bulan">
+      <div class="ka-reset-title">&#128197; Awal Bulan (Tanggal 1)</div>
+      <div id="ka-reset-text">Waktunya membuka Google Spreadsheet untuk mereset atau mengarsipkan catatan keuangan bulanan mulai dari awal.</div>
+      <div class="ka-reset-actions">
+        <a href="#" target="_blank" rel="noopener noreferrer" class="ka-reset-link" id="ka-reset-link">Buka Spreadsheet</a>
+        <button type="button" class="ka-reset-dismiss" id="ka-reset-dismiss">Sudah Direset / Tutup</button>
+      </div>
+    </div>
+
+    <div class="ka-stats">
+      <div class="ka-stat-box">
+        <div class="ka-stat-label">Total Masuk</div>
+        <div class="ka-stat-value" id="ka-val-masuk">-</div>
+      </div>
+      <div class="ka-stat-box" id="ka-box-keluar">
+        <div class="ka-stat-label">Total Keluar (<span id="ka-val-persen">0,00%</span>)</div>
+        <div class="ka-stat-value" id="ka-val-keluar">-</div>
+      </div>
+      <div class="ka-stat-box full">
+        <div class="ka-stat-label">Total Sisa Saldo</div>
+        <div class="ka-stat-value" id="ka-val-sisa">-</div>
+      </div>
+      <div class="ka-stat-box">
+        <div class="ka-stat-label">Total Hutang</div>
+        <div class="ka-stat-value" id="ka-val-hutang">-</div>
+      </div>
+      <div class="ka-stat-box">
+        <div class="ka-stat-label">Total Piutang</div>
+        <div class="ka-stat-value" id="ka-val-piutang">-</div>
+      </div>
+    </div>
+
+    <!-- Kotak Peringatan Otomatis -->
+    <div class="ka-alert" id="ka-alert-box" role="alert"></div>
+
+    <form class="ka-panel" id="ka-form">
+      <input type="hidden" id="ka-edit-row" value="" />
+      <div class="ka-grid">
+        <select class="ka-field" id="ka-tipe">
+          <option value="masuk">Pemasukan</option>
+          <option value="keluar">Pengeluaran</option>
+          <option value="hutang">Hutang</option>
+          <option value="piutang">Piutang</option>
+        </select>
+
+        <div class="ka-nominal-wrap">
+          <span class="ka-nominal-prefix">Rp</span>
+          <input type="text" inputmode="numeric" class="ka-field" id="ka-nominal" placeholder="0" autocomplete="off" required />
+          <button type="button" class="ka-reset-nominal" id="ka-btn-clear-nominal">Reset</button>
+        </div>
+        <div class="ka-quick-wrap" id="ka-quick-nominal" aria-label="Akses cepat nominal">
+          <button type="button" class="ka-chip" data-val="1000">1.000</button>
+          <button type="button" class="ka-chip" data-val="5000">+5.000</button>
+          <button type="button" class="ka-chip" data-val="10000">+10.000</button>
+          <button type="button" class="ka-chip" data-val="20000">+20.000</button>
+          <button type="button" class="ka-chip" data-val="30000">+30.000</button>
+          <button type="button" class="ka-chip" data-val="50000">+50.000</button>
+          <button type="button" class="ka-chip" data-val="100000">+100.000</button>
+        </div>
+
+        <div class="ka-note-wrap" id="ka-note-wrap">
+          <input type="text" class="ka-field" id="ka-catatan" placeholder="Catatan" autocomplete="off" required />
+          <div class="ka-predict-pop" id="ka-predict-pop" role="listbox" aria-label="Prediksi catatan">
+            <div class="ka-predict-list" id="ka-predict-list"></div>
+          </div>
+        </div>
+
+        <input type="date" class="ka-field" id="ka-tanggal" required />
+        <div class="ka-pin-wrap">
+          <input type="password" class="ka-field" id="ka-pin" placeholder="PIN Rahasia" required />
+          <button type="button" class="ka-toggle-pin" id="ka-btn-toggle-pin">Tampilkan</button>
+        </div>
+      </div>
+      <label class="ka-remember">
+        <input type="checkbox" id="ka-save-pin" checked /> Simpan PIN di HP ini
+      </label>
+      <button type="submit" class="ka-submit" id="ka-btn-save">Simpan</button>
+      <button type="button" class="ka-cancel" id="ka-btn-cancel">Batal Edit</button>
+      <div class="ka-msg" id="ka-msg"></div>
+    </form>
+
+    <div class="ka-nav" style="flex-wrap:wrap;">
+      <div class="ka-pill active" id="ka-tab-masuk">Pemasukan</div>
+      <div class="ka-pill" id="ka-tab-keluar">Pengeluaran</div>
+      <div class="ka-pill" id="ka-tab-hutang">Hutang</div>
+      <div class="ka-pill" id="ka-tab-piutang">Piutang</div>
+    </div>
+
+    <div class="ka-records" id="ka-list">
+      <div class="ka-empty">Menghubungkan ke Google Sheets...</div>
+    </div>
+  </div>
+
+  <!-- Dialog Konfirmasi Hapus -->
+  <div class="ka-modal-backdrop" id="ka-del-modal">
+    <div class="ka-modal">
+      <h3 class="ka-modal-title">Hapus Catatan</h3>
+      <p class="ka-modal-desc" id="ka-del-desc">Yakin ingin menghapus catatan ini?</p>
+      <div class="ka-modal-pin" id="ka-del-pin-box" style="display:none;">
+        <input type="password" class="ka-field" id="ka-del-pin-input" placeholder="Masukkan PIN Rahasia" />
+      </div>
+      <div class="ka-modal-actions">
+        <button type="button" class="ka-modal-btn" id="ka-del-cancel">Batal</button>
+        <button type="button" class="ka-modal-btn confirm-del" id="ka-del-confirm">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- Dialog Pelunasan & Cicilan Hutang/Piutang -->
+  <div class="ka-modal-backdrop" id="ka-pay-modal" role="dialog" aria-modal="true" aria-labelledby="ka-pay-title">
+    <div class="ka-modal">
+      <div class="ka-lock-badge">Pembayaran</div>
+      <h3 class="ka-modal-title" id="ka-pay-title">Cicilan / Pelunasan</h3>
+      <p class="ka-modal-desc" id="ka-pay-desc">Pilih mode pembayaran untuk catatan ini.</p>
+      <form id="ka-pay-form">
+        <div class="ka-grid">
+          <select class="ka-field" id="ka-pay-mode">
+            <option value="cicilan">Cicilan (Sebagian)</option>
+            <option value="lunas">Pelunasan Penuh (Lunas)</option>
+          </select>
+          <div class="ka-nominal-wrap ka-modal-nominal-wrap" id="ka-pay-nominal-wrap">
+            <span class="ka-nominal-prefix">Rp</span>
+            <input type="text" inputmode="numeric" class="ka-field" id="ka-pay-nominal" placeholder="Nominal cicilan" autocomplete="off" />
+          </div>
+          <input type="date" class="ka-field" id="ka-pay-tanggal" required />
+          <label class="ka-remember" style="margin-bottom:0;">
+            <input type="checkbox" id="ka-pay-sync-kas" checked />
+            <span>Catat otomatis ke Kas (Keluar/Masuk)</span>
+          </label>
+        </div>
+        <div class="ka-lock-error" id="ka-pay-msg"></div>
+        <div class="ka-modal-actions">
+          <button type="button" class="ka-modal-btn" id="ka-pay-cancel">Batal</button>
+          <button type="submit" class="ka-modal-btn primary" id="ka-pay-submit" style="width:auto;">Proses Pembayaran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="ka-toast" id="ka-toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function() {
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyENMjOhQ7wfPhKTH-URCuMKgcIglngz4Pr7uttJVasHQ3nYapMhlt045AEZY9M9EJS/exec';
+    const SHEET_URL = 'https://docs.google.com/spreadsheets/d/';
+    const PLACEHOLDER_SCRIPT_URLS = [
+      '',
+      'TEMPEL_URL_WEB_APP_BARU_DI_SINI',
+      'YOUR_WEB_APP_URL_HERE',
+      'PASTE_WEB_APP_URL_HERE'
+    ];
+
+    const elConfigWarning = document.getElementById('ka-config-warning');
+    const elConfigWarningText = document.getElementById('ka-config-warning-text');
+    const elConfigWarningDetail = document.getElementById('ka-config-warning-detail');
+
+    function validateScriptUrl(url) {
+      const trimmed = String(url || '').trim();
+      if (!trimmed || PLACEHOLDER_SCRIPT_URLS.indexOf(trimmed) !== -1) {
+        return {
+          valid: false,
+          reason: 'Link Google Apps Script (SCRIPT_URL) belum diisi.',
+          detail: 'Buka file HTML ini lalu ganti nilai SCRIPT_URL dengan URL Web App (/exec) dari Google Apps Script.'
+        };
+      }
+      let parsed = null;
+      try {
+        parsed = new URL(trimmed);
+      } catch (_) {
+        return {
+          valid: false,
+          reason: 'Format link Google Apps Script tidak valid.',
+          detail: 'Pastikan URL diawali https:// dan merupakan URL Web App Google Apps Script yang lengkap.'
+        };
+      }
+      const isGoogleScriptHost =
+        parsed.hostname === 'script.google.com' ||
+        parsed.hostname === 'script.googleusercontent.com';
+      if (parsed.protocol !== 'https:' || !isGoogleScriptHost) {
+        return {
+          valid: false,
+          reason: 'Domain atau protokol link Google Apps Script salah.',
+          detail: 'Gunakan URL HTTPS dari script.google.com (bukan link Spreadsheet biasa atau URL lokal).'
+        };
+      }
+      if (!/\/macros\/s\/[^/]+\/exec\/?$/.test(parsed.pathname)) {
+        return {
+          valid: false,
+          reason: 'Link Web App Google Apps Script sepertinya tidak lengkap atau bukan endpoint /exec.',
+          detail: 'Pastikan deployment Web App di-deploy sebagai "Execute as: Me" dan berakhiran /exec.'
+        };
+      }
+      return { valid: true, url: trimmed };
+    }
+
+    function showConfigWarning(check, showLockPopupHint) {
+      if (!elConfigWarning) return;
+      elConfigWarningText.innerHTML = '<strong>' + escapeHTML(check.reason) + '</strong>';
+      elConfigWarningDetail.textContent = check.detail || '';
+      elConfigWarning.classList.add('show');
+      if (showLockPopupHint && elLockModal && elLockModal.classList.contains('open')) {
+        elLockError.textContent = check.reason + ' ' + (check.detail || '');
+      }
+    }
+
+    function clearConfigWarning() {
+      if (!elConfigWarning) return;
+      elConfigWarning.classList.remove('show');
+      elConfigWarningText.textContent = '';
+      elConfigWarningDetail.textContent = '';
+    }
+    const PIN_STORAGE_KEY = 'ka_saved_pin_v1';
+    const PIN_UNLOCKED_KEY = 'ka_pin_unlocked_v1';
+    const RESET_DISMISS_KEY = 'ka_reset_dismissed_ym';
+    const NOTES_CACHE_KEY = 'ka_notes_history_v1';
+
+    let store = { pemasukan: [], pengeluaran: [], hutang: [], piutang: [] };
+    let currentTab = 'masuk';
+    let pendingDelete = null;
+    let predictItems = [];
+    let predictActiveIndex = -1;
+    let dataLoaded = false;
+
+    const elLockModal = document.getElementById('ka-lock-modal');
+    const elLockForm = document.getElementById('ka-lock-form');
+    const elLockPinInput = document.getElementById('ka-lock-pin-input');
+    const elLockTogglePin = document.getElementById('ka-lock-toggle-pin');
+    const elLockSavePin = document.getElementById('ka-lock-save-pin');
+    const elLockError = document.getElementById('ka-lock-error');
+    const elLockSubmit = document.getElementById('ka-lock-submit');
+
+    const elSettingsModal = document.getElementById('ka-settings-modal');
+    const elMenuChangePin = document.getElementById('ka-menu-change-pin');
+    const elMenuResetAll = document.getElementById('ka-menu-reset-all');
+    const elBtnCloseMenu = document.getElementById('ka-btn-close-menu');
+
+    const elBtnSettings = document.getElementById('ka-btn-settings');
+    const elPinModal = document.getElementById('ka-pin-modal');
+    const elPinBack = document.getElementById('ka-pin-back');
+    const elBtnCloseSettings = document.getElementById('ka-btn-close-settings');
+    const elChangePinForm = document.getElementById('ka-change-pin-form');
+    const elPinLama = document.getElementById('ka-pin-lama');
+    const elPinLamaToggle = document.getElementById('ka-pin-lama-toggle');
+    const elPinBaru = document.getElementById('ka-pin-baru');
+    const elPinBaruToggle = document.getElementById('ka-pin-baru-toggle');
+    const elPinKonfirmasi = document.getElementById('ka-pin-konfirmasi');
+    const elPinKonfirmasiToggle = document.getElementById('ka-pin-konfirmasi-toggle');
+    const elBtnSavePin = document.getElementById('ka-btn-save-pin');
+    const elSettingsMsg = document.getElementById('ka-settings-msg');
+
+    const elResetModal = document.getElementById('ka-reset-modal');
+    const elResetAllForm = document.getElementById('ka-reset-all-form');
+    const elResetPin = document.getElementById('ka-reset-pin');
+    const elResetPinToggle = document.getElementById('ka-reset-pin-toggle');
+    const elResetBack = document.getElementById('ka-reset-back');
+    const elResetCancel = document.getElementById('ka-reset-cancel');
+    const elResetConfirm = document.getElementById('ka-reset-confirm');
+    const elResetMsg = document.getElementById('ka-reset-msg');
+
+    const elList = document.getElementById('ka-list');
+    const elForm = document.getElementById('ka-form');
+    const elEditRow = document.getElementById('ka-edit-row');
+    const elTipe = document.getElementById('ka-tipe');
+    const elNominal = document.getElementById('ka-nominal');
+    const elQuickNominal = document.getElementById('ka-quick-nominal');
+    const elBtnClearNominal = document.getElementById('ka-btn-clear-nominal');
+    const elNoteWrap = document.getElementById('ka-note-wrap');
+    const elCatatan = document.getElementById('ka-catatan');
+    const elPredictPop = document.getElementById('ka-predict-pop');
+    const elPredictList = document.getElementById('ka-predict-list');
+    const elTanggal = document.getElementById('ka-tanggal');
+    const elPin = document.getElementById('ka-pin');
+    const elTogglePin = document.getElementById('ka-btn-toggle-pin');
+    const elSavePin = document.getElementById('ka-save-pin');
+    const elBtnSave = document.getElementById('ka-btn-save');
+    const elBtnCancel = document.getElementById('ka-btn-cancel');
+    const elMsg = document.getElementById('ka-msg');
+    const elTabMasuk = document.getElementById('ka-tab-masuk');
+    const elTabKeluar = document.getElementById('ka-tab-keluar');
+    const elBoxKeluar = document.getElementById('ka-box-keluar');
+    const elAlertBox = document.getElementById('ka-alert-box');
+
+    const elResetNotice = document.getElementById('ka-reset-notice');
+    const elResetLink = document.getElementById('ka-reset-link');
+    const elResetDismiss = document.getElementById('ka-reset-dismiss');
+
+    const elDeletedNotice = document.getElementById('ka-deleted-notice');
+    const elDeletedText = document.getElementById('ka-deleted-text');
+    const elDeletedLink = document.getElementById('ka-deleted-link');
+    const elDeletedRestore = document.getElementById('ka-deleted-restore');
+const elDeletedDismiss = document.getElementById('ka-deleted-dismiss');
+    let lastNotifiedSpreadsheetId = '';
+
+    if (elDeletedDismiss && elDeletedNotice) {
+      elDeletedDismiss.onclick = function() {
+        elDeletedNotice.classList.remove('show');
+      };
+    }
+
+    function getLocalCacheRecords() {
+      const cached = readDataCache();
+      const src = (cached && cached.data) ? cached.data : store;
+      const hasAny =
+        (Array.isArray(src.pemasukan) && src.pemasukan.length > 0) ||
+        (Array.isArray(src.pengeluaran) && src.pengeluaran.length > 0) ||
+        (Array.isArray(src.hutang) && src.hutang.length > 0) ||
+        (Array.isArray(src.piutang) && src.piutang.length > 0);
+      if (!hasAny) return null;
+      return {
+        pemasukan: src.pemasukan || [],
+        pengeluaran: src.pengeluaran || [],
+        hutang: src.hutang || [],
+        piutang: src.piutang || []
+      };
+    }
+
+    async function restoreSpreadsheetFromCache(manual) {
+      const records = getLocalCacheRecords();
+      if (!records) {
+        const noCacheMsg = 'Tidak ada data cache lokal untuk di-restore.';
+        if (manual) {
+          showToast(noCacheMsg);
+          showMsg(noCacheMsg, true);
+        }
+        return false;
+      }
+      const pinVal = (elPin.value || localStorage.getItem(PIN_STORAGE_KEY) || '').trim();
+      if (!pinVal) {
+        if (manual) {
+          showMsg('Isi PIN Rahasia terlebih dahulu untuk restore dari cache lokal.', true);
+          openFirstTimeLock();
+        }
+        return false;
+      }
+      if (elDeletedRestore) {
+        elDeletedRestore.disabled = true;
+        elDeletedRestore.textContent = 'Merestore...';
+      }
+      try {
+        const json = await postApi({
+          action: 'restore_cache',
+          pin: pinVal,
+          records: records
+        });
+        if (json && json.status === 'success') {
+          const msg = json.message || 'Data berhasil di-restore dari cache lokal.';
+          if (elDeletedText) elDeletedText.textContent = msg;
+          if (json.spreadsheet && json.spreadsheet.url && elDeletedLink) {
+            elDeletedLink.href = json.spreadsheet.url;
+          }
+          showToast(msg);
+          showMsg(msg, false);
+          await fetchSheetData({ force: true });
+          return true;
+        } else {
+          const errMsg = (json && json.message) || 'Gagal restore dari cache lokal.';
+          showMsg(errMsg, true);
+          return false;
+        }
+      } catch (_) {
+        showMsg('Kesalahan jaringan saat restore dari cache lokal.', true);
+        return false;
+      } finally {
+        if (elDeletedRestore) {
+          elDeletedRestore.disabled = false;
+          elDeletedRestore.textContent = 'Restore dari Cache Lokal';
+        }
+      }
+    }
+if (elDeletedRestore) {
+      elDeletedRestore.onclick = function() {
+        restoreSpreadsheetFromCache(true);
+      };
+    }
+function handleSpreadsheetRecreateNotice(data) {
+      const sp = data && data.spreadsheet;
+      if (!sp || !sp.recreated) return;
+      const cacheRecords = getLocalCacheRecords();
+      const baseMsg = sp.notice || ('Spreadsheet sebelumnya terhapus di Google Drive. Spreadsheet baru "' + (sp.name || 'Keuangan Bulanan') + '" telah dibuat otomatis.');
+      const msg = cacheRecords
+        ? (baseMsg + ' Pilih Restore dari Cache Lokal jika ingin mengembalikan data tersimpan.')
+        : (baseMsg + ' Spreadsheet baru sudah otomatis dibuat oleh sistem.');
+      if (elDeletedText) elDeletedText.textContent = msg;
+      if (elDeletedLink && sp.url) elDeletedLink.href = sp.url;
+      if (elDeletedRestore) elDeletedRestore.style.display = cacheRecords ? 'inline-flex' : 'none';
+if (elDeletedNotice) elDeletedNotice.classList.add('show');
+      if (sp.id && sp.id !== lastNotifiedSpreadsheetId) {
+        lastNotifiedSpreadsheetId = sp.id;
+        showToast(msg);
+        showMsg(msg, false);
+      }
+    }
+
+    const elDelModal = document.getElementById('ka-del-modal');
+    const elDelDesc = document.getElementById('ka-del-desc');
+    const elDelPinBox = document.getElementById('ka-del-pin-box');
+    const elDelPinInput = document.getElementById('ka-del-pin-input');
+    const elDelCancel = document.getElementById('ka-del-cancel');
+    const elDelConfirm = document.getElementById('ka-del-confirm');
+
+    const elToast = document.getElementById('ka-toast');
+    let toastTimer = null;
+
+    function lockScroll() {
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function unlockScroll() {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    }
+
+    function showToast(text) {
+      if (!elToast) return;
+      elToast.textContent = text;
+      elToast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() {
+        elToast.classList.remove('show');
+      }, 3000);
+    }
+
+    async function postApi(payload) {
+      const check = validateScriptUrl(SCRIPT_URL);
+      if (!check.valid) {
+        showConfigWarning(check, true);
+        throw new Error(check.reason);
+      }
+      const res = await fetch(check.url, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const httpErr = {
+          valid: false,
+          reason: 'Server Google Apps Script merespons error (HTTP ' + res.status + ').',
+          detail: 'Periksa kembali URL Web App serta izin akses deployment (Anyone / Siapa saja).'
+        };
+        showConfigWarning(httpErr, true);
+        throw new Error(httpErr.reason);
+      }
+      const text = await res.text();
+      try {
+        const parsedJson = JSON.parse(text);
+        clearConfigWarning();
+        return parsedJson;
+      } catch (_) {
+        const parseErr = {
+          valid: false,
+          reason: 'Respons dari link Google Apps Script bukan JSON valid (kemungkinan link salah atau butuh izin login).',
+          detail: 'Pastikan URL berakhiran /exec dan akses Web App diatur ke "Anyone".'
+        };
+        showConfigWarning(parseErr, true);
+        throw new Error(parseErr.reason);
+      }
+    }
+
+    function isFirstTimeLocked() {
+      return localStorage.getItem(PIN_UNLOCKED_KEY) !== '1';
+    }
+
+    function openFirstTimeLock() {
+      elLockError.textContent = '';
+      elLockPinInput.value = '';
+      elLockPinInput.type = 'password';
+      elLockTogglePin.textContent = 'Lihat';
+      elLockModal.classList.add('open');
+      lockScroll();
+      setTimeout(function() {
+        elLockPinInput.focus();
+      }, 60);
+    }
+
+    function closeFirstTimeLock() {
+      elLockModal.classList.remove('open');
+      elLockError.textContent = '';
+      unlockScroll();
+    }
+
+    elLockTogglePin.onclick = function() {
+      const hidden = elLockPinInput.type === 'password';
+      elLockPinInput.type = hidden ? 'text' : 'password';
+      elLockTogglePin.textContent = hidden ? 'Sembunyi' : 'Lihat';
+    };
+
+    elLockForm.onsubmit = async function(e) {
+      e.preventDefault();
+      const pinVal = elLockPinInput.value.trim();
+      if (!pinVal) {
+        elLockError.style.color = '#dc2626';
+        elLockError.textContent = 'PIN wajib diisi.';
+        elLockPinInput.focus();
+        return;
+      }
+
+      elLockSubmit.disabled = true;
+      elLockError.textContent = 'Memeriksa PIN...';
+
+      try {
+        const json = await postApi({ action: 'verify_pin', pin: pinVal });
+        const isValid = Boolean(json && (json.status === 'success' || json.valid === true));
+
+        if (isValid) {
+          localStorage.setItem(PIN_UNLOCKED_KEY, '1');
+          const shouldSave = elLockSavePin.checked;
+          elSavePin.checked = shouldSave;
+          if (shouldSave) {
+            localStorage.setItem(PIN_STORAGE_KEY, pinVal);
+          } else {
+            localStorage.removeItem(PIN_STORAGE_KEY);
+          }
+          elPin.value = pinVal;
+          closeFirstTimeLock();
+          if (!dataLoaded) {
+            await fetchSheetData();
+          } else {
+            applySummaryToUI(store);
+            renderRecords();
+          }
+        } else {
+          elLockError.textContent = (json && json.message) || 'PIN salah. Coba lagi.';
+        }
+      } catch (_) {
+        elLockError.textContent = 'Gagal memverifikasi PIN. Pastikan internet aktif.';
+      } finally {
+        elLockSubmit.disabled = false;
+      }
+    };
+
+    function bindPinToggle(inputEl, btnEl) {
+      if (!inputEl || !btnEl) return;
+      btnEl.onclick = function() {
+        const hidden = inputEl.type === 'password';
+        inputEl.type = hidden ? 'text' : 'password';
+        btnEl.textContent = hidden ? 'Sembunyi' : 'Lihat';
+      };
+    }
+    bindPinToggle(elPinLama, elPinLamaToggle);
+    bindPinToggle(elPinBaru, elPinBaruToggle);
+    bindPinToggle(elPinKonfirmasi, elPinKonfirmasiToggle);
+    bindPinToggle(elResetPin, elResetPinToggle);
+
+    function openSettingsMenu() {
+      if (elPinModal) elPinModal.classList.remove('open');
+      if (elResetModal) elResetModal.classList.remove('open');
+      if (elSettingsMsg) elSettingsMsg.textContent = '';
+      if (elResetMsg) elResetMsg.textContent = '';
+      if (elSettingsModal) {
+        elSettingsModal.classList.add('open');
+        lockScroll();
+      }
+    }
+
+    function closeAllSettingsModals() {
+      if (elSettingsModal) elSettingsModal.classList.remove('open');
+      if (elPinModal) elPinModal.classList.remove('open');
+      if (elResetModal) elResetModal.classList.remove('open');
+      if (elSettingsMsg) elSettingsMsg.textContent = '';
+      if (elResetMsg) elResetMsg.textContent = '';
+      unlockScroll();
+    }
+
+    elBtnSettings.onclick = openSettingsMenu;
+    if (elBtnCloseMenu) elBtnCloseMenu.onclick = closeAllSettingsModals;
+    if (elPinBack) elPinBack.onclick = openSettingsMenu;
+    if (elResetBack) elResetBack.onclick = openSettingsMenu;
+    if (elBtnCloseSettings) elBtnCloseSettings.onclick = closeAllSettingsModals;
+    if (elResetCancel) elResetCancel.onclick = closeAllSettingsModals;
+
+    if (elMenuChangePin && elPinModal) {
+      elMenuChangePin.onclick = function() {
+        elSettingsModal.classList.remove('open');
+        elSettingsMsg.textContent = '';
+        [elPinLama, elPinBaru, elPinKonfirmasi].forEach(function(inp) { inp.type = 'password'; });
+        [elPinLamaToggle, elPinBaruToggle, elPinKonfirmasiToggle].forEach(function(btn) { btn.textContent = 'Lihat'; });
+        if (!elPinLama.value && elPin.value) {
+          elPinLama.value = elPin.value;
+        }
+        elPinModal.classList.add('open');
+        lockScroll();
+        setTimeout(function() {
+          (elPinLama.value ? elPinBaru : elPinLama).focus();
+        }, 60);
+      };
+    }
+
+    if (elMenuResetAll && elResetModal) {
+      elMenuResetAll.onclick = function() {
+        elSettingsModal.classList.remove('open');
+        elResetMsg.textContent = '';
+        elResetPin.type = 'password';
+        elResetPin.value = elPin.value || '';
+        if (elResetPinToggle) elResetPinToggle.textContent = 'Lihat';
+        elResetModal.classList.add('open');
+        lockScroll();
+        setTimeout(function() { elResetPin.focus(); }, 60);
+      };
+    }
+
+    function showSettingsMsg(text, isError) {
+      elSettingsMsg.style.color = isError ? '#dc2626' : '#2563eb';
+      elSettingsMsg.textContent = text;
+    }
+
+    elChangePinForm.onsubmit = async function(e) {
+      e.preventDefault();
+      const oldPin = elPinLama.value.trim();
+      const newPin = elPinBaru.value.trim();
+      const confirmPin = elPinKonfirmasi.value.trim();
+
+      if (!oldPin || !newPin || !confirmPin) {
+        showSettingsMsg('Semua kolom PIN wajib diisi.', true);
+        return;
+      }
+      if (newPin.length < 4) {
+        showSettingsMsg('PIN baru minimal 4 karakter.', true);
+        return;
+      }
+      if (newPin !== confirmPin) {
+        showSettingsMsg('Konfirmasi PIN baru tidak sama.', true);
+        return;
+      }
+
+      elBtnSavePin.disabled = true;
+      showSettingsMsg('Menyimpan PIN baru...', false);
+
+      try {
+        const json = await postApi({
+          action: 'change_pin',
+          pin: oldPin,
+          oldPin: oldPin,
+          newPin: newPin
+        });
+        if (json && json.status === 'success') {
+          const successText = json.message || 'PIN berhasil diubah.';
+          elPin.value = newPin;
+          if (elSavePin.checked) {
+            localStorage.setItem(PIN_STORAGE_KEY, newPin);
+          }
+          elPinLama.value = '';
+          elPinBaru.value = '';
+          elPinKonfirmasi.value = '';
+          closeAllSettingsModals();
+          showMsg(successText, false);
+          showToast(successText);
+        } else {
+          showSettingsMsg((json && json.message) || 'Gagal mengubah PIN di server.', true);
+        }
+      } catch (_) {
+        showSettingsMsg('Kesalahan jaringan saat mengubah PIN.', true);
+      } finally {
+        elBtnSavePin.disabled = false;
+      }
+    };
+
+    elResetAllForm.onsubmit = async function(e) {
+      e.preventDefault();
+      const pinVal = (elResetPin.value || '').trim();
+      if (!pinVal) {
+        elResetMsg.style.color = '#dc2626';
+        elResetMsg.textContent = 'PIN wajib diisi.';
+        return;
+      }
+
+      elResetConfirm.disabled = true;
+      elResetMsg.style.color = '#2563eb';
+      elResetMsg.textContent = 'Mereset semua data...';
+
+      try {
+        const json = await postApi({ action: 'reset_all', pin: pinVal });
+        if (json && json.status === 'success') {
+          store = { pemasukan: [], pengeluaran: [], hutang: [], piutang: [] };
+          dataLoaded = false;
+          predictItems = [];
+          predictActiveIndex = -1;
+          localStorage.removeItem(NOTES_CACHE_KEY);
+          localStorage.removeItem(PIN_STORAGE_KEY);
+          localStorage.removeItem(PIN_UNLOCKED_KEY);
+          localStorage.removeItem(RESET_DISMISS_KEY);
+          if (elPredictList) elPredictList.innerHTML = '';
+          if (elPredictPop) elPredictPop.classList.remove('open');
+          elPin.value = '';
+          elResetPin.value = '';
+          resetForm();
+          applySummaryToUI({
+            summary: {
+              totalMasuk: 'Rp0',
+              totalKeluar: 'Rp0',
+              totalSisa: 'Rp0',
+              persenKeluar: '0,00%'
+            }
+          });
+          closeAllSettingsModals();
+          const msg = json.message || 'Semua data dan PIN berhasil direset ke default (123456).';
+          showMsg(msg, false);
+          showToast(msg);
+          openFirstTimeLock();
+          elLockError.style.color = '#1d4ed8';
+          elLockError.textContent = 'Reset selesai. Silakan masuk kembali menggunakan PIN default: 123456.';
+        } else {
+          elResetMsg.style.color = '#dc2626';
+          const rawErr = (json && json.message) || 'Gagal mereset data.';
+          elResetMsg.textContent = rawErr === 'Aksi tidak dikenal.'
+            ? 'Fitur Reset Semua Data dinonaktifkan di Google Apps Script. Untuk memulai baru, gunakan spreadsheet/deployment baru.'
+            : rawErr;
+        }
+      } catch (_) {
+        elResetMsg.style.color = '#dc2626';
+        elResetMsg.textContent = 'Kesalahan jaringan saat mereset data.';
+      } finally {
+        elResetConfirm.disabled = false;
+      }
+    };
+
+    function formatRibuan(value) {
+      const digits = String(value || '').replace(/[^0-9]/g, '');
+      if (!digits) return '';
+      return Number(digits).toLocaleString('id-ID');
+    }
+
+    function getRawNominal() {
+      return String(elNominal.value || '').replace(/[^0-9]/g, '');
+    }
+
+    elNominal.addEventListener('input', function() {
+      elNominal.value = formatRibuan(getRawNominal());
+    });
+
+
+
+
+
+    function checkFirstDayNotification() {
+      const now = new Date();
+      const day = now.getDate();
+      const ymKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+
+      elResetLink.href = SHEET_URL;
+
+      if (day === 1 && localStorage.getItem(RESET_DISMISS_KEY) !== ymKey) {
+        elResetNotice.classList.add('show');
+      }
+
+      elResetDismiss.onclick = function() {
+        localStorage.setItem(RESET_DISMISS_KEY, ymKey);
+        elResetNotice.classList.remove('show');
+      };
+    }
+
+    const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
+    if (savedPin) {
+      elPin.value = savedPin;
+    }
+
+    elTogglePin.onclick = function() {
+      const isHidden = elPin.type === 'password';
+      elPin.type = isHidden ? 'text' : 'password';
+      elTogglePin.textContent = isHidden ? 'Sembunyikan' : 'Tampilkan';
+    };
+
+    elQuickNominal.addEventListener('click', function(e) {
+      const btn = e.target.closest('.ka-chip[data-val]');
+      if (!btn) return;
+      const addVal = Number(btn.getAttribute('data-val')) || 0;
+      const currentVal = Number(getRawNominal()) || 0;
+      elNominal.value = formatRibuan(currentVal + addVal);
+      elNominal.blur();
+    });
+
+    elBtnClearNominal.onclick = function() {
+      elNominal.value = '';
+      elNominal.blur();
+    };
+
+    function loadCachedNotes() {
+      try {
+        const raw = localStorage.getItem(NOTES_CACHE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveCachedNotes(notes) {
+      try {
+        localStorage.setItem(NOTES_CACHE_KEY, JSON.stringify(notes.slice(0, 80)));
+      } catch (_) {}
+    }
+
+    function mergeNoteIntoCache(note) {
+      const clean = String(note || '').trim();
+      if (!clean) return;
+      const existing = loadCachedNotes();
+      const filtered = existing.filter(function(item) {
+        return item.toLowerCase() !== clean.toLowerCase();
+      });
+      filtered.unshift(clean);
+      saveCachedNotes(filtered);
+    }
+
+    function buildNoteRecommendations() {
+      const counts = new Map();
+      const lastOrder = new Map();
+      let seq = 0;
+
+      const allItems = []
+        .concat(Array.isArray(store.pemasukan) ? store.pemasukan : [])
+        .concat(Array.isArray(store.pengeluaran) ? store.pengeluaran : [])
+        .concat(Array.isArray(store.hutang) ? store.hutang : [])
+        .concat(Array.isArray(store.piutang) ? store.piutang : []);
+
+      allItems.sort(function(a, b) {
+        return Number(b.row || 0) - Number(a.row || 0);
+      });
+
+      allItems.forEach(function(item) {
+        const text = String(item && item.catatan ? item.catatan : '').trim();
+        if (!text) return;
+        const key = text.toLowerCase();
+        const prev = counts.get(key);
+        counts.set(key, { text: text, count: (prev ? prev.count : 0) + 1 });
+        if (!lastOrder.has(key)) lastOrder.set(key, seq++);
+      });
+
+      const ranked = Array.from(counts.entries())
+        .sort(function(a, b) {
+          if (b[1].count !== a[1].count) return b[1].count - a[1].count;
+          return (lastOrder.get(a[0]) || 0) - (lastOrder.get(b[0]) || 0);
+        })
+        .map(function(entry) { return entry[1]; });
+
+      saveCachedNotes(ranked.map(function(r) { return r.text; }));
+      return ranked;
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function highlightMatch(text, query) {
+      if (!query || text.toLowerCase().indexOf(query) !== 0) return escapeHTML(text);
+      return '<span class="ka-predict-match">' + escapeHTML(text.slice(0, query.length)) + '</span>' + escapeHTML(text.slice(query.length));
+    }
+
+    function closePredictionPopup() {
+      elPredictPop.classList.remove('open');
+      predictActiveIndex = -1;
+    }
+
+    function updatePredictActiveClass() {
+      const rows = elPredictList.querySelectorAll('.ka-predict-item');
+      rows.forEach(function(row, idx) {
+        row.classList.toggle('active', idx === predictActiveIndex);
+      });
+    }
+
+    function renderPredictionPopup(forceOpen) {
+      const query = elCatatan.value.trim().toLowerCase();
+      if (!query) {
+        predictItems = [];
+        predictActiveIndex = -1;
+        elPredictList.innerHTML = '';
+        closePredictionPopup();
+        return;
+      }
+
+      const filtered = buildNoteRecommendations().filter(function(item) {
+        return item.text.toLowerCase().indexOf(query) === 0;
+      });
+
+      predictItems = filtered.slice(0, 8);
+      predictActiveIndex = -1;
+
+      if (predictItems.length === 0) {
+        elPredictList.innerHTML = '';
+        closePredictionPopup();
+        return;
+      }
+
+      elPredictList.innerHTML = '';
+      predictItems.forEach(function(entry, idx) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ka-predict-item';
+        btn.setAttribute('role', 'option');
+        btn.innerHTML =
+          '<span>' + highlightMatch(entry.text, query) + '</span>' +
+          (entry.count > 1 ? '<span class="ka-predict-meta">' + entry.count + 'x</span>' : '');
+
+        const pick = function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          elCatatan.value = entry.text;
+          closePredictionPopup();
+          elCatatan.blur();
+        };
+        btn.onmousedown = pick;
+        btn.ontouchstart = pick;
+        btn.onmousemove = function() {
+          predictActiveIndex = idx;
+          updatePredictActiveClass();
+        };
+        elPredictList.appendChild(btn);
+      });
+
+      if (forceOpen || document.activeElement === elCatatan) {
+        elPredictPop.classList.add('open');
+      }
+    }
+
+    elCatatan.addEventListener('focus', function() { renderPredictionPopup(true); });
+    elCatatan.addEventListener('input', function() { renderPredictionPopup(true); });
+    elCatatan.addEventListener('keydown', function(e) {
+      if (!elPredictPop.classList.contains('open') || predictItems.length === 0) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        predictActiveIndex = (predictActiveIndex + 1) % predictItems.length;
+        updatePredictActiveClass();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        predictActiveIndex = (predictActiveIndex - 1 + predictItems.length) % predictItems.length;
+        updatePredictActiveClass();
+      } else if (e.key === 'Enter' && predictActiveIndex >= 0) {
+        e.preventDefault();
+        elCatatan.value = predictItems[predictActiveIndex].text;
+        closePredictionPopup();
+        elCatatan.blur();
+      } else if (e.key === 'Escape') {
+        closePredictionPopup();
+      }
+    });
+
+    document.addEventListener('click', function(e) {
+      if (!elNoteWrap.contains(e.target)) closePredictionPopup();
+    });
+
+    function todayISO() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function isoToSheetDate(isoStr) {
+      if (!isoStr || isoStr.indexOf('-') === -1) return isoStr;
+      const p = isoStr.split('-');
+      return p[2] + '.' + p[1] + '.' + p[0].slice(-2);
+    }
+
+    function sheetDateToISO(sheetStr) {
+      if (!sheetStr || sheetStr.indexOf('.') === -1) return todayISO();
+      const p = sheetStr.trim().split('.');
+      if (p.length !== 3) return todayISO();
+      const yyyy = p[2].length === 2 ? '20' + p[2] : p[2];
+      return yyyy + '-' + p[1].padStart(2, '0') + '-' + p[0].padStart(2, '0');
+    }
+
+    function parseCurrencyNumber(str) {
+      const cleaned = String(str || '').replace(/[^0-9]/g, '');
+      return cleaned ? Number(cleaned) : 0;
+    }
+
+    function checkBudgetWarning(summary) {
+      elBoxKeluar.classList.remove('warn', 'danger');
+      elAlertBox.className = 'ka-alert';
+      elAlertBox.innerHTML = '';
+
+      let persen = 0;
+      if (summary.persenKeluar) {
+        persen = parseFloat(String(summary.persenKeluar).replace('%', '').replace(',', '.').trim());
+      }
+      if (isNaN(persen)) {
+        const masuk = parseCurrencyNumber(summary.totalMasuk);
+        const keluar = parseCurrencyNumber(summary.totalKeluar);
+        persen = masuk > 0 ? (keluar / masuk) * 100 : 0;
+      }
+
+      const persenTampil = summary.persenKeluar || (persen.toFixed(2).replace('.', ',') + '%');
+      if (persen > 70) {
+        elBoxKeluar.classList.add('danger');
+        elAlertBox.className = 'ka-alert danger';
+        elAlertBox.innerHTML = '&#128680; <strong>PERINGATAN KERAS!</strong> Pengeluaran sudah mencapai <strong>' + escapeHTML(persenTampil) + '</strong> (di atas 70% dari pemasukan). Segera rem pengeluaran!';
+      } else if (persen > 50) {
+        elBoxKeluar.classList.add('warn');
+        elAlertBox.className = 'ka-alert warn';
+        elAlertBox.innerHTML = '&#9888;&#65039; <strong>Peringatan:</strong> Pengeluaran sudah mencapai <strong>' + escapeHTML(persenTampil) + '</strong> (di atas 50% dari pemasukan). Mulai perketat anggaran.';
+      }
+    }
+
+    const MASK_DOTS_SVG = '<svg width="78" height="14" viewBox="0 0 78 14" fill="currentColor" aria-hidden="true" style="vertical-align:middle;display:inline-block;"><circle cx="6" cy="7" r="4.5"/><circle cx="19" cy="7" r="4.5"/><circle cx="32" cy="7" r="4.5"/><circle cx="45" cy="7" r="4.5"/><circle cx="58" cy="7" r="4.5"/><circle cx="71" cy="7" r="4.5"/></svg>';
+    const MASK_PCT_SVG = '<svg width="26" height="10" viewBox="0 0 26 10" fill="currentColor" aria-hidden="true" style="vertical-align:middle;display:inline-block;margin-right:2px;"><circle cx="4" cy="5" r="3"/><circle cx="13" cy="5" r="3"/><circle cx="22" cy="5" r="3"/></svg>%';
+
+    function applySummaryToUI(data) {
+      if (isFirstTimeLocked()) {
+        document.getElementById('ka-val-masuk').innerHTML = MASK_DOTS_SVG;
+        document.getElementById('ka-val-keluar').innerHTML = MASK_DOTS_SVG;
+        document.getElementById('ka-val-sisa').innerHTML = MASK_DOTS_SVG;
+        document.getElementById('ka-val-persen').innerHTML = MASK_PCT_SVG;
+        document.getElementById('ka-val-hutang').innerHTML = MASK_DOTS_SVG;
+        document.getElementById('ka-val-piutang').innerHTML = MASK_DOTS_SVG;
+        return;
+      }
+      const summary = (data && data.summary) || {};
+      document.getElementById('ka-val-masuk').textContent = summary.totalMasuk || 'Rp0';
+      document.getElementById('ka-val-keluar').textContent = summary.totalKeluar || 'Rp0';
+      document.getElementById('ka-val-sisa').textContent = summary.totalSisa || 'Rp0';
+      document.getElementById('ka-val-persen').textContent = summary.persenKeluar || '0,00%';
+      document.getElementById('ka-val-hutang').textContent = summary.totalHutang || 'Rp0';
+      document.getElementById('ka-val-piutang').textContent = summary.totalPiutang || 'Rp0';
+      checkBudgetWarning(summary);
+    }
+
+    function showMsg(text, isError) {
+      elMsg.style.color = isError ? '#dc2626' : '#2563eb';
+      elMsg.textContent = text;
+      if (text) {
+        setTimeout(function() {
+          if (elMsg.textContent === text) elMsg.textContent = '';
+        }, 4000);
+      }
+    }
+
+    const DATA_CACHE_KEY = 'ka_sheet_cache_v1';
+    const DATA_CACHE_TTL_MS = 60000;
+    let inflightFetchPromise = null;
+
+    function setSyncStatus(text, isSyncing) {
+      const dot = document.getElementById('ka-sync-dot');
+      const lbl = document.getElementById('ka-sync-text');
+      if (dot) dot.classList.toggle('syncing', Boolean(isSyncing));
+      if (lbl) lbl.textContent = text;
+    }
+
+    function formatRpFast(num) {
+      const n = Math.round(Number(num) || 0);
+      return 'Rp' + n.toLocaleString('id-ID');
+    }
+
+    function recomputeStoreSummary() {
+      const masukList = Array.isArray(store.pemasukan) ? store.pemasukan : [];
+      const keluarList = Array.isArray(store.pengeluaran) ? store.pengeluaran : [];
+      const hutangList = Array.isArray(store.hutang) ? store.hutang : [];
+      const piutangList = Array.isArray(store.piutang) ? store.piutang : [];
+
+      const totalMasuk = masukList.reduce(function(acc, x) { return acc + parseCurrencyNumber(x.nominal); }, 0);
+      const totalKeluar = keluarList.reduce(function(acc, x) { return acc + parseCurrencyNumber(x.nominal); }, 0);
+      const totalSisa = totalMasuk - totalKeluar;
+      const persen = totalMasuk > 0 ? (totalKeluar / totalMasuk) * 100 : 0;
+      const totalHutang = hutangList.reduce(function(acc, x) { return acc + parseCurrencyNumber(x.nominal); }, 0);
+      const totalPiutang = piutangList.reduce(function(acc, x) { return acc + parseCurrencyNumber(x.nominal); }, 0);
+
+      store.summary = Object.assign({}, store.summary || {}, {
+        totalMasuk: formatRpFast(totalMasuk),
+        totalKeluar: formatRpFast(totalKeluar),
+        totalSisa: formatRpFast(totalSisa),
+        persenKeluar: persen.toFixed(2).replace('.', ',') + '%',
+        totalHutang: formatRpFast(totalHutang),
+        totalPiutang: formatRpFast(totalPiutang)
+      });
+    }
+
+    function cloneStoreSnapshot() {
+      return JSON.parse(JSON.stringify(store));
+    }
+
+    function readDataCache() {
+      try {
+        const raw = localStorage.getItem(DATA_CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.data || !parsed.ts) return null;
+        return parsed;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writeDataCache(data) {
+      try {
+        localStorage.setItem(DATA_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: data }));
+      } catch (_) {}
+    }
+
+    function applyFetchedData(data) {
+      store = data;
+      dataLoaded = true;
+      writeDataCache(data);
+      if (data.spreadsheet && data.spreadsheet.url && elResetLink) {
+        elResetLink.href = data.spreadsheet.url;
+      }
+      handleSpreadsheetRecreateNotice(data);
+      applySummaryToUI(data);
+      buildNoteRecommendations();
+      if (isFirstTimeLocked()) {
+        elList.innerHTML = '<div class="ka-empty">Masukkan PIN untuk melihat saldo dan catatan.</div>';
+      } else {
+        renderRecords();
+      }
+    }
+
+    async function fetchSheetData(opts) {
+      const force = Boolean(opts && opts.force);
+      if (inflightFetchPromise && !force) {
+        return inflightFetchPromise;
+      }
+
+      const cached = readDataCache();
+      if (cached && !dataLoaded && !isFirstTimeLocked()) {
+        applyFetchedData(cached.data);
+        if (Date.now() - cached.ts < DATA_CACHE_TTL_MS && !force) {
+          return cached.data;
+        }
+      } else if (!dataLoaded) {
+        elList.innerHTML = '<div class="ka-empty">Menyinkronkan data...</div>';
+      }
+      const check = validateScriptUrl(SCRIPT_URL);
+      if (!check.valid) {
+        showConfigWarning(check, true);
+        elList.innerHTML = '<div class="ka-empty" style="color:#b45309;">' + escapeHTML(check.reason) + '</div>';
+        return;
+      }
+      setSyncStatus(force ? 'Menyinkronkan...' : 'Memperbarui di latar...', true);
+      inflightFetchPromise = (async function() {
+        try {
+          const url = check.url + (check.url.indexOf('?') === -1 ? '?' : '&') + (force ? 'nocache=1&' : '') + 't=' + Date.now();
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) {
+            const httpCheck = {
+              valid: false,
+              reason: 'Link Google Apps Script gagal diakses (HTTP ' + res.status + ').',
+              detail: 'Periksa kembali URL Web App dan pengaturan akses deployment.'
+            };
+            showConfigWarning(httpCheck, false);
+            if (!dataLoaded) {
+              elList.innerHTML = '<div class="ka-empty" style="color:#dc2626;">' + escapeHTML(httpCheck.reason) + '</div>';
+            }
+            return null;
+          }
+          const rawText = await res.text();
+          let data;
+          try {
+            data = JSON.parse(rawText);
+          } catch (_) {
+            const invalidJsonCheck = {
+              valid: false,
+              reason: 'Link Google Apps Script tidak mengembalikan JSON valid (kemungkinan link salah atau belum dipublikasikan dengan benar).',
+              detail: 'Pastikan URL berakhiran /exec dan akses Web App diatur ke "Anyone".'
+            };
+            showConfigWarning(invalidJsonCheck, false);
+            if (!dataLoaded) {
+              elList.innerHTML = '<div class="ka-empty" style="color:#dc2626;">' + escapeHTML(invalidJsonCheck.reason) + '</div>';
+            }
+            return null;
+          }
+          clearConfigWarning();
+          if (data.status === 'success') {
+            applyFetchedData(data);
+            setSyncStatus('Tersinkron baru saja', false);
+            return data;
+          } else {
+            buildNoteRecommendations();
+            if (/not found|trashed|deleted|no item with given id/i.test(String(data.message || ''))) {
+              const procMsg = 'Spreadsheet terhapus, sedang memproses pembuatan spreadsheet baru...';
+              if (elDeletedText) elDeletedText.textContent = procMsg;
+              if (elDeletedNotice) elDeletedNotice.classList.add('show');
+              showToast(procMsg);
+            }
+            if (!dataLoaded) {
+              elList.innerHTML = '<div class="ka-empty" style="color:#dc2626;">' + escapeHTML(data.message || 'Gagal membaca struktur sheet.') + '</div>';
+            }
+            return null;
+          }
+        } catch (_) {
+        const netCheck = {
+          valid: false,
+          reason: 'Gagal terhubung ke link Google Apps Script.',
+          detail: 'Pastikan link benar, koneksi internet aktif, dan Web App sudah di-deploy.'
+        };
+        showConfigWarning(netCheck, false);
+        buildNoteRecommendations();
+        if (!dataLoaded) { elList.innerHTML = '<div class="ka-empty" style="color:#dc2626;">' + escapeHTML(netCheck.reason) + '</div>'; }
+          return null;
+        } finally {
+          inflightFetchPromise = null;
+          setSyncStatus('Siap', false);
+        }
+      })();
+      return inflightFetchPromise;
+    }
+
+    function renderRecords() {
+      if (isFirstTimeLocked()) {
+        elList.innerHTML = '<div class="ka-empty">Masukkan PIN untuk melihat saldo dan catatan.</div>';
+        return;
+      }
+
+      const rawList =
+        currentTab === 'masuk' ? store.pemasukan :
+        currentTab === 'keluar' ? store.pengeluaran :
+        currentTab === 'hutang' ? store.hutang : store.piutang;
+      if (!rawList || rawList.length === 0) {
+        elList.innerHTML = '<div class="ka-empty">Belum ada catatan pada bagian ini.</div>';
+        return;
+      }
+
+      const sortedList = rawList.slice().sort(function(a, b) {
+        const dateB = sheetDateToISO(b.tanggal);
+        const dateA = sheetDateToISO(a.tanggal);
+        if (dateB !== dateA) return dateB.localeCompare(dateA);
+        return Number(b.row) - Number(a.row);
+      });
+
+      elList.innerHTML = '';
+      sortedList.forEach(function(item) {
+        const card = document.createElement('div');
+        card.className = 'ka-card';
+
+        const body = document.createElement('div');
+        body.className = 'ka-card-body';
+        body.innerHTML =
+          '<div class="ka-card-title">' + escapeHTML(item.catatan) + ' \u2014 <span class="ka-card-amount">' + escapeHTML(item.nominal) + '</span></div>' +
+          '<div class="ka-card-sub">Tanggal: ' + escapeHTML(item.tanggal) + ' &bull; Baris ' + escapeHTML(item.row) + '</div>';
+
+        const btns = document.createElement('div');
+        btns.className = 'ka-card-btns';
+
+        const btnEdit = document.createElement('button');
+        btnEdit.type = 'button';
+        btnEdit.className = 'ka-btn-sm';
+        btnEdit.textContent = 'Edit';
+        btnEdit.onclick = function() { startEdit(currentTab, item); };
+
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'ka-btn-sm danger';
+        btnDel.textContent = 'Hapus';
+        btnDel.onclick = function() { openDeleteModal(currentTab, item, btnDel); };
+
+        if (currentTab === 'hutang' || currentTab === 'piutang') {
+          const isLunas = /\(lunas\)/i.test(String(item.catatan || '')) || parseCurrencyNumber(item.nominal) <= 0;
+          if (!isLunas) {
+            const btnPay = document.createElement('button');
+            btnPay.type = 'button';
+            btnPay.className = 'ka-btn-sm';
+            btnPay.style.background = '#eff6ff';
+            btnPay.style.color = '#1d4ed8';
+            btnPay.style.borderColor = '#bfdbfe';
+            btnPay.textContent = 'Bayar';
+            btnPay.onclick = function() { openPayModal(currentTab, item); };
+            btns.appendChild(btnPay);
+          }
+        }
+        btns.appendChild(btnEdit);
+        btns.appendChild(btnDel);
+        card.appendChild(body);
+        card.appendChild(btns);
+        elList.appendChild(card);
+      });
+    }
+
+    function startEdit(tipe, item) {
+      elEditRow.value = item.row;
+      elTipe.value = tipe;
+      elTipe.disabled = true;
+      elNominal.value = formatRibuan(item.nominal);
+      elCatatan.value = item.catatan;
+      closePredictionPopup();
+      elTanggal.value = sheetDateToISO(item.tanggal);
+      elBtnSave.textContent = 'Simpan Perubahan (Baris ' + item.row + ')';
+      elBtnCancel.style.display = 'block';
+      elForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function resetForm() {
+      elEditRow.value = '';
+      elTipe.disabled = false;
+      elNominal.value = '';
+      elCatatan.value = '';
+      closePredictionPopup();
+      elTanggal.value = todayISO();
+      elBtnSave.textContent = 'Simpan';
+      elBtnCancel.style.display = 'none';
+    }
+
+    async function handleSave(e) {
+      e.preventDefault();
+      const rawNominal = getRawNominal();
+      if (!rawNominal || Number(rawNominal) <= 0) {
+        showMsg('Masukkan nominal yang valid.', true);
+        elNominal.focus();
+        return;
+      }
+
+      const pinVal = elPin.value;
+      if (elSavePin.checked) {
+        localStorage.setItem(PIN_STORAGE_KEY, pinVal);
+      } else {
+        localStorage.removeItem(PIN_STORAGE_KEY);
+      }
+
+      const rowVal = elEditRow.value;
+      const savedTipe = elTipe.value;
+      const cleanCatatan = elCatatan.value.trim();
+      const payload = {
+        action: rowVal ? 'edit' : 'add',
+        row: rowVal ? Number(rowVal) : '',
+        tipe: savedTipe,
+        nominal: rawNominal,
+        catatan: cleanCatatan,
+        tanggal: isoToSheetDate(elTanggal.value),
+        pin: pinVal
+      };
+
+      const OUTBOX_KEY = 'ka_outbox_queue_v1';
+      function readOutbox() {
+        try {
+          const raw = localStorage.getItem(OUTBOX_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+          return [];
+        }
+      }
+      function writeOutbox(arr) {
+        try {
+          localStorage.setItem(OUTBOX_KEY, JSON.stringify(arr));
+        } catch (_) {}
+      }
+
+      const bucketKey =
+        savedTipe === 'keluar' ? 'pengeluaran' :
+        savedTipe === 'hutang' ? 'hutang' :
+        savedTipe === 'piutang' ? 'piutang' : 'pemasukan';
+      const optimisticItem = {
+        row: rowVal ? Number(rowVal) : ('tmp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+        nominal: formatRpFast(Number(rawNominal)),
+        catatan: cleanCatatan,
+        tanggal: payload.tanggal
+      };
+      store[bucketKey] = Array.isArray(store[bucketKey]) ? store[bucketKey].slice() : [];
+      if (rowVal) {
+        const idx = store[bucketKey].findIndex(function(x) { return String(x.row) === String(rowVal); });
+        if (idx >= 0) store[bucketKey][idx] = Object.assign({}, store[bucketKey][idx], optimisticItem);
+        else store[bucketKey].push(optimisticItem);
+      } else {
+        store[bucketKey].push(optimisticItem);
+      }
+      recomputeStoreSummary();
+      localStorage.setItem(PIN_UNLOCKED_KEY, '1');
+      mergeNoteIntoCache(cleanCatatan);
+      writeDataCache(store);
+      applySummaryToUI(store);
+      setActiveTab(savedTipe);
+      resetForm();
+
+      const queue = readOutbox();
+      queue.push({ id: optimisticItem.row, payload: payload });
+      writeOutbox(queue);
+
+      elBtnSave.disabled = false;
+      setSyncStatus('Antrean kirim (' + queue.length + ')...', true);
+      showMsg('Data masuk antrean & tampil. Bisa langsung kirim lagi.', false);
+
+      if (!window.__kaFlushingOutbox) {
+        window.__kaFlushingOutbox = true;
+        (async function flushOutbox() {
+          try {
+            while (true) {
+              const q = readOutbox();
+              if (!q.length) break;
+              const currentJob = q[0];
+              try {
+                const json = await postApi(currentJob.payload);
+                if (json && json.status === 'success') {
+                  const nextQ = readOutbox().filter(function(item) { return item.id !== currentJob.id; });
+                  writeOutbox(nextQ);
+                  showMsg(json.message || 'Tersinkron ke Sheet.', false);
+                } else {
+                  setSyncStatus('Menunggu API / retry...', false);
+                  showMsg((json && json.message) || 'API belum siap, data tetap tersimpan di antrean.', true);
+                  break;
+                }
+              } catch (_) {
+                setSyncStatus('Offline / belum terhubung (antrean tersimpan)', false);
+                showMsg('Koneksi/API belum siap. Data aman di antrean lokal.', true);
+                break;
+              }
+            }
+            if (readOutbox().length === 0) {
+              fetchSheetData({ force: true });
+            }
+          } finally {
+            window.__kaFlushingOutbox = false;
+          }
+        })();
+      }
+    }
+
+    function openDeleteModal(tipe, item, btnEl) {
+      pendingDelete = { tipe: tipe, item: item, btnEl: btnEl };
+      elDelDesc.textContent = 'Hapus "' + item.catatan + '" (' + item.nominal + ') pada baris ' + item.row + '?';
+
+      if (!elPin.value.trim()) {
+        elDelPinBox.style.display = 'block';
+        elDelPinInput.value = '';
+      } else {
+        elDelPinBox.style.display = 'none';
+      }
+      elDelModal.classList.add('open');
+    }
+
+    function closeDeleteModal() {
+      elDelModal.classList.remove('open');
+      pendingDelete = null;
+    }
+
+    elDelCancel.onclick = closeDeleteModal;
+
+    elDelConfirm.onclick = async function() {
+      if (!pendingDelete) return;
+      const pinVal = (elPin.value || elDelPinInput.value).trim();
+      if (!pinVal) {
+        elDelPinInput.focus();
+        return;
+      }
+
+      const { tipe, item, btnEl } = pendingDelete;
+      closeDeleteModal();
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = 'Menghapus...';
+      }
+      showMsg('Menghapus baris ' + item.row + '...', false);
+
+      const delSnapshot = cloneStoreSnapshot();
+      const delKey =
+        tipe === 'keluar' ? 'pengeluaran' :
+        tipe === 'hutang' ? 'hutang' :
+        tipe === 'piutang' ? 'piutang' : 'pemasukan';
+      if (Array.isArray(store[delKey])) {
+        store[delKey] = store[delKey].filter(function(x) { return String(x.row) !== String(item.row); });
+        recomputeStoreSummary();
+        applySummaryToUI(store);
+        renderRecords();
+      }
+      setSyncStatus('Menghapus di Sheet...', true);
+      try {
+        const json = await postApi({
+          action: 'delete',
+          tipe: tipe,
+          row: Number(item.row),
+          pin: pinVal
+        });
+        if (json.status === 'success') {
+          if (String(elEditRow.value) === String(item.row)) resetForm();
+          writeDataCache(store);
+          showMsg(json.message, false);
+          fetchSheetData({ force: true });
+        } else {
+          store = delSnapshot;
+          applySummaryToUI(store);
+          renderRecords();
+          showMsg(json.message || 'Gagal menghapus.', true);
+          if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.textContent = 'Hapus';
+          }
+        }
+      } catch (_) {
+        showMsg('Kesalahan jaringan saat menghapus.', true);
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = 'Hapus';
+        }
+      }
+    };
+
+    const elTabHutang = document.getElementById('ka-tab-hutang');
+    const elTabPiutang = document.getElementById('ka-tab-piutang');
+    function setActiveTab(tab) {
+      currentTab = tab;
+      [
+        ['masuk', elTabMasuk],
+        ['keluar', elTabKeluar],
+        ['hutang', elTabHutang],
+        ['piutang', elTabPiutang]
+      ].forEach(function(pair) {
+        if (pair[1]) pair[1].classList.toggle('active', pair[0] === tab);
+      });
+      renderRecords();
+    }
+    elTabMasuk.onclick = function() { setActiveTab('masuk'); };
+    elTabKeluar.onclick = function() { setActiveTab('keluar'); };
+    if (elTabHutang) elTabHutang.onclick = function() { setActiveTab('hutang'); };
+    if (elTabPiutang) elTabPiutang.onclick = function() { setActiveTab('piutang'); };
+
+    const elBtnSync = document.getElementById('ka-btn-sync');
+    if (elBtnSync) {
+      elBtnSync.onclick = async function() {
+        elBtnSync.disabled = true;
+        const originalText = elBtnSync.textContent;
+        elBtnSync.textContent = 'Memuat...';
+        try {
+          if (isFirstTimeLocked()) {
+            const saved = (elPin.value || localStorage.getItem(PIN_STORAGE_KEY) || '').trim();
+            if (saved) {
+              const checkPin = await postApi({ action: 'verify_pin', pin: saved });
+              if (checkPin && (checkPin.status === 'success' || checkPin.valid === true)) {
+                localStorage.setItem(PIN_UNLOCKED_KEY, '1');
+                closeFirstTimeLock();
+              } else {
+                openFirstTimeLock();
+                return;
+              }
+            } else {
+              openFirstTimeLock();
+              return;
+            }
+          }
+          localStorage.removeItem(DATA_CACHE_KEY);
+          const result = await fetchSheetData({ force: true });
+          if (result && result.status === 'success') {
+            showToast('Data berhasil dimuat ulang.');
+            showMsg('Data terbaru berhasil disinkronkan.', false);
+          } else {
+            showMsg('Gagal memuat ulang data.', true);
+          }
+        } catch (_) {
+          showMsg('Gagal terhubung saat memuat ulang data.', true);
+        } finally {
+          elBtnSync.disabled = false;
+          elBtnSync.textContent = originalText;
+        }
+      };
+    }
+    elBtnCancel.onclick = resetForm;
+    elForm.onsubmit = handleSave;
+
+
+    const elPayModal = document.getElementById('ka-pay-modal');
+    const elPayForm = document.getElementById('ka-pay-form');
+    const elPayTitle = document.getElementById('ka-pay-title');
+    const elPayDesc = document.getElementById('ka-pay-desc');
+    const elPayMode = document.getElementById('ka-pay-mode');
+    const elPayNominalWrap = document.getElementById('ka-pay-nominal-wrap');
+    const elPayNominal = document.getElementById('ka-pay-nominal');
+    const elPayTanggal = document.getElementById('ka-pay-tanggal');
+    const elPaySyncKas = document.getElementById('ka-pay-sync-kas');
+    const elPayMsg = document.getElementById('ka-pay-msg');
+    const elPayCancel = document.getElementById('ka-pay-cancel');
+    const elPaySubmit = document.getElementById('ka-pay-submit');
+    let pendingPay = null;
+
+    function openPayModal(tipe, item) {
+      pendingPay = { tipe: tipe, item: item };
+      elPayTitle.textContent = (tipe === 'hutang' ? 'Bayar Hutang' : 'Terima Piutang');
+      elPayDesc.textContent = item.catatan + ' \u2014 Sisa: ' + item.nominal + ' (Baris ' + item.row + ')';
+      elPayMode.value = 'cicilan';
+      elPayNominalWrap.style.display = 'flex';
+      elPayNominal.value = '';
+      elPayTanggal.value = todayISO();
+      elPaySyncKas.checked = true;
+      elPayMsg.textContent = '';
+      elPayModal.classList.add('open');
+      lockScroll();
+    }
+
+    function closePayModal() {
+      if (elPayModal) elPayModal.classList.remove('open');
+      pendingPay = null;
+      unlockScroll();
+    }
+
+    if (elPayMode) {
+      elPayMode.onchange = function() {
+        elPayNominalWrap.style.display = elPayMode.value === 'lunas' ? 'none' : 'flex';
+      };
+    }
+    if (elPayNominal) {
+      elPayNominal.addEventListener('input', function() {
+        elPayNominal.value = formatRibuan(elPayNominal.value);
+      });
+    }
+    if (elPayCancel) elPayCancel.onclick = closePayModal;
+
+    if (elPayForm) {
+      elPayForm.onsubmit = async function(e) {
+        e.preventDefault();
+        if (!pendingPay) return;
+        const pinVal = (elPin.value || localStorage.getItem(PIN_STORAGE_KEY) || '').trim();
+        if (!pinVal) {
+          elPayMsg.style.color = '#dc2626';
+          elPayMsg.textContent = 'Isi PIN Rahasia di form terlebih dahulu.';
+          return;
+        }
+        const mode = elPayMode.value;
+        const nominalDigits = String(elPayNominal.value || '').replace(/[^0-9]/g, '');
+        if (mode === 'cicilan' && (!nominalDigits || Number(nominalDigits) <= 0)) {
+          elPayMsg.textContent = 'Masukkan nominal cicilan yang valid.';
+          return;
+        }
+        elPaySubmit.disabled = true;
+        elPayMsg.style.color = '#2563eb';
+        elPayMsg.textContent = 'Memproses pembayaran...';
+        try {
+          const json = await postApi({
+            action: 'pay_debt',
+            tipe: pendingPay.tipe,
+            row: Number(pendingPay.item.row),
+            mode: mode,
+            bayarNominal: mode === 'lunas' ? 0 : Number(nominalDigits),
+            tanggal: isoToSheetDate(elPayTanggal.value),
+            catatKeKas: Boolean(elPaySyncKas.checked),
+            pin: pinVal
+          });
+          if (json && json.status === 'success') {
+            closePayModal();
+            showMsg(json.message, false);
+            showToast(json.message);
+            await fetchSheetData();
+          } else {
+            elPayMsg.style.color = '#dc2626';
+            elPayMsg.textContent = (json && json.message) || 'Gagal memproses pembayaran.';
+          }
+        } catch (_) {
+          elPayMsg.style.color = '#dc2626';
+          elPayMsg.textContent = 'Kesalahan jaringan saat memproses pembayaran.';
+        } finally {
+          elPaySubmit.disabled = false;
+        }
+      };
+    }
+
+    checkFirstDayNotification();
+    elTanggal.value = todayISO();
+    if (elBtnSave) elBtnSave.disabled = false;
+    applySummaryToUI(store);
+    buildNoteRecommendations();
+
+    const initialUrlCheck = validateScriptUrl(SCRIPT_URL);
+    if (!initialUrlCheck.valid) {
+      showConfigWarning(initialUrlCheck, false);
+    }
+
+    if (isFirstTimeLocked()) {
+      openFirstTimeLock();
+      if (!initialUrlCheck.valid) {
+        elLockError.textContent = initialUrlCheck.reason + ' ' + (initialUrlCheck.detail || '');
+      }
+    } else {
+      const bootCache = readDataCache();
+      if (bootCache && bootCache.data) {
+        applyFetchedData(bootCache.data);
+        setSyncStatus('Dari cache lokal (memperbarui...)', true);
+      }
+      fetchSheetData();
+    }
+  })();
+  </script>
+</body>
+</html>
