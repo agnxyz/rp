@@ -100,6 +100,15 @@
       cursor: pointer;
       flex-shrink: 0;
     }
+    .ka-install {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .ka-install:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
     .ka-refresh:active,
     .ka-settings-btn:active {
       border-color: #64748b;
@@ -734,7 +743,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      padding: 20px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       z-index: 9999;
@@ -749,7 +758,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      padding: 20px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       z-index: 10000;
@@ -1170,6 +1179,7 @@
     <div class="ka-topbar">
       <h1 class="ka-heading">Keuangan Bulanan</h1>
       <div class="ka-topbar-actions">
+        <button type="button" class="ka-install" id="ka-btn-install" style="display:none;">Install App</button>
         <button type="button" class="ka-settings-btn" id="ka-btn-settings">Pengaturan</button>
         <button type="button" class="ka-refresh" id="ka-btn-sync">Muat Ulang</button>
       </div>
@@ -1342,9 +1352,163 @@
 
   <div class="ka-toast" id="ka-toast" role="status" aria-live="polite"></div>
 
+  <!-- PWA / Blogger Chrome Install Support (Manifest Dinamis + Service Worker Blob) -->
   <script>
   (function() {
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyy9Z6e0vq2ADBW7dDdprP8a9dQoGZgm9VWptlQp_7KUEZHcdXD1TPl4qWYfSjJp0NC/exec';
+    function buildIconDataUrl(size) {
+      var canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return '';
+      var r = Math.round(size * 0.2);
+      ctx.fillStyle = '#2563eb';
+      ctx.beginPath();
+      ctx.moveTo(r, 0);
+      ctx.lineTo(size - r, 0);
+      ctx.quadraticCurveTo(size, 0, size, r);
+      ctx.lineTo(size, size - r);
+      ctx.quadraticCurveTo(size, size, size - r, size);
+      ctx.lineTo(r, size);
+      ctx.quadraticCurveTo(0, size, 0, size - r);
+      ctx.lineTo(0, r);
+      ctx.quadraticCurveTo(0, 0, r, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 ' + Math.round(size * 0.34) + 'px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Rp', size / 2, size * 0.53);
+      return canvas.toDataURL('image/png');
+    }
+
+    var icon192 = buildIconDataUrl(192);
+    var icon512 = buildIconDataUrl(512);
+
+    if (icon192) {
+      var appleTouch = document.createElement('link');
+      appleTouch.rel = 'apple-touch-icon';
+      appleTouch.href = icon192;
+      document.head.appendChild(appleTouch);
+    }
+
+    var startUrl = (window.location && window.location.href) ? window.location.href.split('#')[0] : '/';
+    var manifestObj = {
+      name: 'Keuangan Bulanan',
+      short_name: 'Keuangan',
+      description: 'Catatan pemasukan, pengeluaran, hutang, dan piutang bulanan.',
+      start_url: startUrl,
+      scope: (window.location && window.location.origin) ? (window.location.origin + '/') : '/',
+      display: 'standalone',
+      background_color: '#ffffff',
+      theme_color: '#2563eb',
+      icons: []
+    };
+    if (icon192) {
+      manifestObj.icons.push({ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' });
+    }
+    if (icon512) {
+      manifestObj.icons.push({ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' });
+    }
+
+    try {
+      var manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      var manifestUrl = URL.createObjectURL(manifestBlob);
+      var manifestLink = document.getElementById('ka-manifest-link');
+      if (manifestLink) {
+        manifestLink.setAttribute('href', manifestUrl);
+      }
+    } catch (_) {}
+
+    var deferredInstallPrompt = null;
+    var installBtn = document.getElementById('ka-btn-install');
+
+    function isStandaloneMode() {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+             window.navigator.standalone === true;
+    }
+
+    function refreshInstallButton() {
+      if (!installBtn) return;
+      if (isStandaloneMode()) {
+        installBtn.style.display = 'none';
+        return;
+      }
+      installBtn.style.display = deferredInstallPrompt ? 'inline-flex' : 'none';
+    }
+
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      refreshInstallButton();
+    });
+
+    window.addEventListener('appinstalled', function() {
+      deferredInstallPrompt = null;
+      refreshInstallButton();
+      var toast = document.getElementById('ka-toast');
+      if (toast) {
+        toast.textContent = 'Keuangan Bulanan berhasil diinstal di perangkat.';
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 3000);
+      }
+    });
+
+    if (installBtn) {
+      installBtn.addEventListener('click', async function() {
+        if (!deferredInstallPrompt) return;
+        installBtn.disabled = true;
+        try {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+        } catch (_) {}
+        deferredInstallPrompt = null;
+        installBtn.disabled = false;
+        refreshInstallButton();
+      });
+    }
+
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+      var swCode = [
+        "const CACHE_NAME = 'keuangan-bulanan-v1';",
+        "self.addEventListener('install', function(event) { self.skipWaiting(); });",
+        "self.addEventListener('activate', function(event) { event.waitUntil(self.clients.claim()); });",
+        "self.addEventListener('fetch', function(event) {",
+        "  if (event.request.method !== 'GET') return;",
+        "  var url = event.request.url || '';",
+        "  if (url.indexOf('script.google.com') !== -1 || url.indexOf('script.googleusercontent.com') !== -1) return;",
+        "  event.respondWith(",
+        "    fetch(event.request).then(function(res) {",
+        "      if (res && res.ok && res.type === 'basic') {",
+        "        var copy = res.clone();",
+        "        caches.open(CACHE_NAME).then(function(c) { c.put(event.request, copy); }).catch(function(){});",
+        "      }",
+        "      return res;",
+        "    }).catch(function() {",
+        "      return caches.match(event.request);",
+        "    })",
+        "  );",
+        "});"
+      ].join('\n');
+
+      try {
+        var swBlob = new Blob([swCode], { type: 'application/javascript' });
+        var swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl, { scope: './' }).catch(function() {
+          navigator.serviceWorker.register(swUrl).catch(function() {});
+        });
+      } catch (_) {}
+    }
+
+    refreshInstallButton();
+  })();
+  </script>
+
+  <script>
+  (function() {
+    const SCRIPT_URL = 'TEMPEL_URL_WEB_APP_BARU_DI_SINI';
     const SHEET_URL = 'https://docs.google.com/spreadsheets/d/';
     const PLACEHOLDER_SCRIPT_URLS = [
       '',
