@@ -743,7 +743,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 20px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       z-index: 9999;
@@ -758,13 +758,13 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 20px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       z-index: 10000;
     }
     .ka-lock-backdrop.open {
-      display: flex;
+      display: block;
     }
     .ka-modal {
       background: #ffffff;
@@ -1508,7 +1508,7 @@
 
   <script>
   (function() {
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyy9Z6e0vq2ADBW7dDdprP8a9dQoGZgm9VWptlQp_7KUEZHcdXD1TPl4qWYfSjJp0NC/exec';
+    const SCRIPT_URL = 'TEMPEL_URL_WEB_APP_BARU_DI_SINI';
     const SHEET_URL = 'https://docs.google.com/spreadsheets/d/';
     const PLACEHOLDER_SCRIPT_URLS = [
       '',
